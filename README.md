@@ -13,7 +13,7 @@ kind: package-bundle
 
 插件按提供商和模型 ID 读取 DSH 随包能力目录，让第三方 OpenAI 兼容模型直接使用原生思考强度菜单，也支持针对中转覆盖档位和参数值。这里的自动匹配依据本地目录，不会实时探测中转接口；未知型号默认不猜档位。
 
-可以独立使用；搭配 [dsh-codex-effort-slider](https://github.com/Microqian2th/dsh-codex-effort-slider)，菜单会以带渐变、粒子和动画的滑条呈现。已在 DSH Desktop `0.2.1-rc.2` 验证。
+可以独立使用。若当前 DSH 版本支持 [dsh-codex-effort-slider](https://github.com/Microqian2th/dsh-codex-effort-slider)，也可搭配使用带动画的滑条。已在 DSH Desktop `0.4.0-rc.2` 验证原生菜单。
 
 ## 目录
 
@@ -30,7 +30,7 @@ kind: package-bundle
 <a id="use"></a>
 ## 安装与使用
 
-从 [Releases](https://github.com/yxccai/dsh-model-thinking/releases) 下载 `dsh-model-thinking-0.2.0.tgz`。在 DSH Desktop 的插件管理中添加这个本地安装包，然后完全退出并重新打开 DSH。它是独立插件，无需安装滑条插件。
+从 [Releases](https://github.com/yxccai/dsh-model-thinking/releases) 下载 `dsh-model-thinking-0.2.1.tgz`。在 DSH Desktop 的插件管理中添加这个本地安装包，然后完全退出并重新打开 DSH。它是独立插件，无需安装滑条插件。
 
 点击聊天输入框里的模型名称 → 思考强度（Effort）→ 选择档位。选择应用于下一次请求；使用原生菜单就能调第三方模型的强度。
 
@@ -63,7 +63,7 @@ kind: package-bundle
 <a id="configuration"></a>
 ## 配置
 
-默认启用自动匹配，无需手动填写档位。优先级是：模型显式声明（含禁用）→ 首条匹配的覆盖规则 → DSH 内置目录 → 显式设置的未知 GPT 回退档位。只补充缺少 `reasoningEfforts` 的 `models` 或 `modelOverrides`，支持 `openai-completions` 和 `openai-responses`。
+默认启用自动匹配，无需手动填写档位。优先级是：模型显式声明（含禁用）→ 首条匹配的覆盖规则 → DSH 内置目录 → 显式设置的未知 GPT 回退档位。适用于 `openai-completions` 和 `openai-responses` 的 `models` 或 `modelOverrides`，包括 DSH 0.4 的独立 pi-ai 提供商条目。
 
 需要为中转定制时，在所用 profile 的 `cordis.patch.yml` 中添加：
 
@@ -141,7 +141,7 @@ npm pack --ignore-scripts
 
 自动匹配是读取本地能力目录，不是向中转实时询问档位。未知或存在歧义的型号默认不增加档位；目录中的能力不能保证中转完整转发参数，特殊限制需要覆盖规则。模型改名、使用别名或目录过旧时，也可能无法自动匹配。
 
-已验证运行时为 DSH Desktop `0.2.1-rc.2`，兼容性仍受其 Cordis、pi-ai 导出和配置机制影响。其他 DSH 版本需另行验证。插件启用和禁用会重新加载 pi-ai 适配器；已经准备好的请求保留开始时的参数。
+插件支持 DSH `0.2.1` 和 `0.4.0` 系列的 pi-ai 适配器，分别从 `rc.2` 开始。已在 `0.4.0-rc.2` 验证原生菜单和实际请求参数。启用或禁用会重新加载相关适配器或提供商条目，已经准备好的请求保留开始时的参数。
 
 ### 开发备注
 

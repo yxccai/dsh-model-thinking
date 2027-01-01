@@ -13,7 +13,7 @@ kind: package-bundle
 
 Provider and model IDs are matched against DSH's bundled catalog to enable native effort controls for third-party OpenAI-compatible models, with gateway-specific overrides. Matching uses local metadata, not live gateway probing; unknown models receive no guessed levels.
 
-Use it independently, or pair it with [dsh-codex-effort-slider](https://github.com/Microqian2th/dsh-codex-effort-slider) for a slider with gradients, particles, and animations. Verified with DSH Desktop `0.2.1-rc.2`.
+Use it independently, or pair it with [dsh-codex-effort-slider](https://github.com/Microqian2th/dsh-codex-effort-slider) for an animated slider on compatible DSH versions. The native menu was verified with DSH Desktop `0.4.0-rc.2`.
 
 ## Contents
 
@@ -30,7 +30,7 @@ Use it independently, or pair it with [dsh-codex-effort-slider](https://github.c
 <a id="use"></a>
 ## Install and use
 
-Download `dsh-model-thinking-0.2.0.tgz` from [Releases](https://github.com/yxccai/dsh-model-thinking/releases). Add this local package through DSH Desktop's plugin manager, then fully exit and reopen DSH. This is a standalone plugin; the slider plugin is optional.
+Download `dsh-model-thinking-0.2.1.tgz` from [Releases](https://github.com/yxccai/dsh-model-thinking/releases). Add this local package through DSH Desktop's plugin manager, then fully exit and reopen DSH. This is a standalone plugin, and the slider plugin is optional.
 
 Click the model name in the chat composer → Effort → select a level. Your selection applies to the next request; the native menu supports third-party models without a slider.
 
@@ -63,7 +63,7 @@ Five-level and six-level models were tested together with slider version `1.1.3`
 <a id="configuration"></a>
 ## Configuration
 
-Automatic matching is enabled by default. Precedence is: explicit model declaration (including opt-out) → first matching override rule → installed DSH catalog → explicitly configured fallback for unknown GPT IDs. Only missing `reasoningEfforts` in `models` or `modelOverrides` are enriched, for `openai-completions` and `openai-responses` routes.
+Automatic matching is enabled by default. Precedence runs from explicit model declarations (including opt-outs) to the first matching rule, the installed catalog, and then an explicitly configured fallback for unknown GPT IDs. Matching covers `models` and `modelOverrides` on `openai-completions` and `openai-responses` routes, including standalone pi-ai provider rows in DSH 0.4.
 
 To customize a gateway, add this to the active profile's `cordis.patch.yml`:
 
@@ -141,7 +141,7 @@ This plugin adds no tools, system prompts, or model calls. It passes the selecte
 
 Automatic matching reads a local capability catalog rather than querying a gateway for its live capabilities. Unknown or ambiguous model IDs receive no extra levels by default. Catalog metadata cannot guarantee that a gateway forwards all parameters; use override rules for gateway-specific restrictions. Renamed models, aliases, and stale catalogs can also prevent matching.
 
-The verified runtime is DSH Desktop `0.2.1-rc.2`. Compatibility depends on its Cordis configuration mechanism and pi-ai exports; other DSH versions require separate verification. Enabling or disabling the plugin reloads the pi-ai adapter. Prepared requests retain the parameters from when they started.
+The plugin supports the DSH `0.2.1` and `0.4.0` pi-ai adapter series, starting at `rc.2` for both. The native menu and request values were verified on `0.4.0-rc.2`. Enabling or disabling the plugin reloads the affected adapter or provider rows. Prepared requests retain their original parameters.
 
 ### Dev Note
 

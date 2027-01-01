@@ -111,13 +111,13 @@ try {
     const effortRow = page.getByRole('menuitem', { name: /effort/i });
     await effortRow.waitFor();
     await effortRow.click();
-    for (const name of expectedLabels) await page.getByText(name, { exact: true }).waitFor();
+    for (const name of expectedLabels) await page.getByRole('menuitemradio', { name, exact: true }).waitFor();
   }
   await page.screenshot({ path: join(output, `${prefix}-light.png`), animations: 'disabled' });
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.screenshot({ path: join(output, `${prefix}-dark.png`), animations: 'disabled' });
   if (extraBundles.length > 0) await page.keyboard.press('Escape');
-  else await page.getByText(desiredLabel, { exact: true }).click();
+  else await page.getByRole('menuitemradio', { name: desiredLabel, exact: true }).click();
   await page.locator('[contenteditable="true"]').last().fill('Reply with ok');
   await page.locator('[contenteditable="true"]').last().press('Enter');
   const requestTimer = setTimeout(() => notifyRequest(), 20000);

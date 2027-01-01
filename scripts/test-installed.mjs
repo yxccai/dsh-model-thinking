@@ -15,7 +15,9 @@ async function load(name) {
 const { Context } = await load('cordis');
 const { default: Loader } = await load('cordis-plugin-loader');
 const { default: Llm, createUserMessage } = await load('dsh-llm');
-const overlay = await import(pathToFileURL(resolve('lib/index.js')).href);
+const overlay = await import(pathToFileURL(resolve(process.env.DSH_TEST_PLUGIN_PATH ?? '.', 'lib/index.js')).href);
+const adapterName = '@deepseek-ai/dsh-llm-pi-ai';
+const adapterManifest = JSON.parse(readFileSync(join(runtime, 'node_modules', adapterName, 'package.json'), 'utf8'));
 const requests = [];
 const gateway = createServer(async (req, res) => {
   try {
@@ -64,11 +66,19 @@ try {
   await ctx.plugin(Llm);
   ctx.provide('profileContext', { installAnchor: join(runtime, 'node_modules', '@deepseek-ai', 'dsh', 'package.json') });
   ctx.provide('credentials', { resolve: async () => ({ value: 'local-fixture-key' }) });
-  const entryId = await ctx.loader.create({ id: 'relay-adapter', name: '@deepseek-ai/dsh-llm-pi-ai', config: raw });
+  const entryId = await ctx.loader.create({ id: 'relay-adapter', name: adapterName, config: raw });
   await ctx.loader.await();
   const entry = ctx.loader.resolve(entryId);
   assert.equal(entry.fiber.state, 2, 'real pi-ai adapter must be active');
   assert.equal((await ctx.llm.resolveModelInfo('relay', 'gpt-6.1-sol')).reasoning, undefined);
+  let standalone;
+  const standaloneConfig = { ...structuredClone(raw.providers.relay), provider: 'standalone' };
+  if (adapterManifest.exports?.['./provider']) {
+    const id = await ctx.loader.create({ id: 'standalone-relay', name: `${adapterName}/provider`, config: standaloneConfig });
+    await ctx.loader.await();
+    standalone = ctx.loader.resolve(id);
+    assert.equal((await ctx.llm.resolveModelInfo('standalone', 'gpt-6-sol')).reasoning, undefined);
+  }
   const baselineWrites = persisted;
   const enabled = await ctx.plugin(overlay, {});
   assert.equal(enabled.state, 2, 'overlay must activate');
@@ -96,6 +106,18 @@ try {
   assert.equal(requests.at(-1).body.reasoning.effort, 'medium');
   await send('gpt-6-sol', 'off');
   assert.equal(requests.at(-1).body.reasoning_effort, 'none');
+  let updatedStandalone;
+  if (standalone) {
+    assert.deepEqual(standalone.options.config, standaloneConfig);
+    assert.deepEqual((await ctx.llm.resolveModelInfo('standalone', 'gpt-6-sol')).reasoning.efforts.map(x => x.id),
+      ['off', 'low', 'medium', 'high', 'xhigh', 'max']);
+    await send('gpt-6-sol', 'max', 'standalone');
+    assert.equal(requests.at(-1).body.reasoning_effort, 'max');
+    updatedStandalone = { ...standaloneConfig, models: [{ id: 'gpt-6-luna' }] };
+    await standalone.update({ config: updatedStandalone });
+    await ctx.loader.await();
+    assert.equal((await ctx.llm.resolveModelInfo('standalone', 'gpt-6-luna')).reasoning.efforts.at(-1).id, 'max');
+  }
   const updated = structuredClone(raw);
   updated.providers.relay.models.push({ id: 'gpt-6-luna' });
   await entry.update({ config: updated });
@@ -107,6 +129,10 @@ try {
   await ctx.loader.await();
   assert.equal((await ctx.llm.resolveModelInfo('relay', 'gpt-6.1-sol')).reasoning, undefined);
   assert.deepEqual(entry.options.config, updated);
+  if (standalone) {
+    assert.equal((await ctx.llm.resolveModelInfo('standalone', 'gpt-6-luna')).reasoning, undefined);
+    assert.deepEqual(standalone.options.config, updatedStandalone);
+  }
   assert.equal(persisted, writesAfterUserUpdate, 'unloading must not persist provider edits');
   const heldChunks = [];
   for await (const chunk of prepared.stream({ ...prepared.config,
@@ -127,7 +153,7 @@ try {
   assert.equal(persisted, writesAfterUserUpdate);
   console.log(JSON.stringify({ ok: true, nativeEfforts: model.reasoning.efforts.map(x => x.id),
     wireValues: requests.map(x => x.body.reasoning_effort ?? x.body.reasoning?.effort),
-    hotUpdate: true, preparedCallPreserved: true, unloadRestored: true, providerWrites: 0 }));
+    standaloneProvider: Boolean(standalone), hotUpdate: true, preparedCallPreserved: true, unloadRestored: true, providerWrites: 0 }));
 } finally {
   await ctx.fiber.dispose();
   gateway.closeAllConnections();

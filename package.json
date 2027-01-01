@@ -1,6 +1,6 @@
 {
   "name": "dsh-model-thinking",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Enable native reasoning-effort controls for custom OpenAI-compatible models in DeepSeek Harness.",
   "type": "module",
   "license": "MIT",
@@ -22,7 +22,7 @@
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.4",
     "@deepseek-ai/cordis-plugin-loader": "^1.0.5",
-    "@deepseek-ai/dsh-llm-pi-ai": "^0.2.1-rc.2"
+    "@deepseek-ai/dsh-llm-pi-ai": "^0.2.1-rc.2 || ^0.4.0-rc.2"
   },
   "devDependencies": {
     "@deepseek-ai/dsh-app-boot": "^0.2.1-rc.2",
